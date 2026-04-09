@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fachschaft Mathematik — Eingabetool</title>
+<style>
+  :root {
+    --primary: #1a5276;
+    --primary-light: #2980b9;
+    --accent: #e67e22;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --text-light: #7f8c8d;
+    --border: #dce1e8;
+    --success: #27ae60;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  header h1 { font-size: 1.4rem; font-weight: 600; }
+  header p { font-size: 0.85rem; opacity: 0.85; margin-top: 0.25rem; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    background: none;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { color: var(--primary); }
+  .tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    margin-bottom: 1.5rem;
+  }
+
+  .card h2 {
+    font-size: 1.1rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  input, select, textarea {
+    padding: 0.6rem 0.8rem;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    background: white;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(41,128,185,0.12);
+  }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  .btn {
+    padding: 0.6rem 1.4rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #219a52; }
+  .btn-danger { background: var(--danger); color: white; font-size: 0.8rem; padding: 0.3rem 0.7rem; }
+  .btn-danger:hover { background: #c0392b; }
+  .btn-warning { background: var(--accent); color: white; }
+  .btn-warning:hover { background: #d35400; }
+  .btn-outline {
+    background: white;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+  }
+  .btn-outline:hover { background: var(--primary); color: white; }
+
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .entries-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .entries-table th {
+    background: var(--primary);
+    color: white;
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .entries-table td {
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .entries-table tr:hover td { background: #f0f4f8; }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .badge-einzel { background: #d5f5e3; color: #1e8449; }
+  .badge-partner { background: #d6eaf8; color: #2471a3; }
+  .badge-jg { background: #fdebd0; color: #ca6f1e; }
+
+  .counter {
+    background: var(--accent);
+    color: white;
+    font-size: 0.75rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 10px;
+    font-weight: 700;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  /* Übersicht */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+  }
+
+  .jg-card {
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-light);
+    padding: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  .jg-card h3 {
+    font-size: 0.95rem;
+    color: var(--primary);
+    margin-bottom: 0.6rem;
+  }
+
+  .topic-list { list-style: none; }
+  .topic-list li {
+    padding: 0.3rem 0;
+    font-size: 0.82rem;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+  }
+  .topic-list li:last-child { border-bottom: none; }
+  .topic-nr { color: var(--text-light); font-weight: 600; min-width: 1.5rem; }
+  .topic-name { flex: 1; }
+  .topic-weeks { color: var(--accent); font-weight: 600; font-size: 0.78rem; }
+  .topic-zero { color: var(--text-light); font-style: italic; opacity: 0.6; }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--success);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 100;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .change-text { max-width: 280px; word-break: break-word; }
+
+  @media (max-width: 700px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .container { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Fachschaft Mathematik — Eingabetool</h1>
+  <p>Arbeitsergebnisse erfassen und als JSON exportieren zur Einpflege ins Fachcurriculum</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('eingabe')">Neue Eingabe</button>
+    <button class="tab" onclick="switchTab('eintraege')">Eintr&auml;ge <span id="entryCount" class="counter">0</span></button>
+    <button class="tab" onclick="switchTab('uebersicht')">&Uuml;bersicht Themen</button>
+  </div>
+
+  <!-- TAB: Eingabe -->
+  <div id="tab-eingabe" class="tab-content active">
+    <div class="card">
+      <h2>Neuen Eintrag erfassen</h2>
+      <form id="entryForm" onsubmit="return addEntry(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" placeholder="Vor- und Nachname" required>
+          </div>
+          <div class="form-group">
+            <label for="arbeitsform">Arbeitsform</label>
+            <select id="arbeitsform">
+              <option value="Einzelarbeit">Einzelarbeit</option>
+              <option value="Partnerarbeit">Partnerarbeit</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="jahrgang">Jahrgang</label>
+            <select id="jahrgang" onchange="updateTopics()" required>
+              <option value="">— bitte w&auml;hlen —</option>
+              <option value="Jg 7">Jahrgang 7</option>
+              <option value="Jg 8">Jahrgang 8</option>
+              <option value="Jg 9">Jahrgang 9</option>
+              <option value="Jg 10">Jahrgang 10</option>
+              <option value="Jg 11">Jahrgang 11</option>
+              <option value="Jg 12">Jahrgang 12</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="thema">Thema</label>
+            <select id="thema" required>
+              <option value="">— erst Jahrgang w&auml;hlen —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="spalte">Welche Spalte betrifft die &Auml;nderung?</label>
+            <select id="spalte" required>
+              <option value="Inhalte">Inhalte der Stoffeinheiten</option>
+              <option value="Kompetenzschwerpunkte">Kompetenzschwerpunkte</option>
+              <option value="Leistungserhebung">Leistungserhebung</option>
+              <option value="Wochen">Wochen / Stundenverteilung</option>
+              <option value="Anmerkungen">Anmerkungen</option>
+              <option value="Allgemein">Allgemein / Sonstiges</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="partnerName">Partner (bei Partnerarbeit)</label>
+            <input type="text" id="partnerName" placeholder="Name des Partners (optional)">
+          </div>
+          <div class="form-group full">
+            <label for="aenderung">&Auml;nderungsvorschlag / Arbeitsergebnis</label>
+            <textarea id="aenderung" rows="4" placeholder="Beschreiben Sie Ihre &Auml;nderung oder Ihr Arbeitsergebnis m&ouml;glichst konkret..." required></textarea>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Eintrag speichern</button>
+          <button type="reset" class="btn btn-outline" onclick="document.getElementById('thema').innerHTML='<option>— erst Jahrgang w&auml;hlen —</option>'">Formular leeren</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TAB: Einträge -->
+  <div id="tab-eintraege" class="tab-content">
+    <div class="card">
+      <h2>Erfasste Eintr&auml;ge <span id="entryCount2" class="counter">0</span></h2>
+      <div id="entriesContainer">
+        <div class="empty-state">Noch keine Eintr&auml;ge vorhanden. Erfassen Sie den ersten Eintrag im Tab &bdquo;Neue Eingabe&ldquo;.</div>
+      </div>
+      <div class="btn-row" id="exportButtons" style="display:none;">
+        <button class="btn btn-success" onclick="exportJSON()">JSON exportieren (f&uuml;r Claude)</button>
+        <button class="btn btn-warning" onclick="exportClipboard()">In Zwischenablage kopieren</button>
+        <button class="btn btn-danger" onclick="clearAll()">Alle Eintr&auml;ge l&ouml;schen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Übersicht -->
+  <div id="tab-uebersicht" class="tab-content">
+    <div class="card">
+      <h2>Aktuelle Themen&uuml;bersicht</h2>
+      <p style="font-size:0.82rem; color:var(--text-light); margin-bottom:1rem;">Stand: April 2026 — Schulinternes Fachcurriculum Mathematik</p>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// Themen-Daten aus dem Fachcurriculum (Stand April 2026)
+// ============================================================
+const THEMEN = {
+  "Jg 7": [
+    { nr: "1", thema: "Wiederholungen", wochen: 3 },
+    { nr: "2", thema: "Proportionalit\u00e4t", wochen: 4 },
+    { nr: "3", thema: "Prozent- und Zinsrechnung", wochen: 5 },
+    { nr: "4", thema: "Rationale Zahlen", wochen: 6 },
+    { nr: "5", thema: "Termvereinfachungen und einfache Gleichungen", wochen: 4 },
+    { nr: "6", thema: "Planimetrie", wochen: 8 }
+  ],
+  "Jg 8": [
+    { nr: "1", thema: "Terme und Variablen", wochen: 5 },
+    { nr: "2", thema: "Gleichungen und Ungleichungen", wochen: 4 },
+    { nr: "3", thema: "K\u00f6rperdarstellung und Berechnung", wochen: 6 },
+    { nr: "4", thema: "Pythagoras", wochen: 4 },
+    { nr: "5", thema: "\u00c4hnlichkeit", wochen: 2 },
+    { nr: "6", thema: "Lineare Funktionen", wochen: 6 },
+    { nr: "7", thema: "Lineare Gleichungssysteme", wochen: 4 }
+  ],
+  "Jg 9": [
+    { nr: "1", thema: "Anwendung linearer Gleichungssysteme", wochen: 3 },
+    { nr: "2", thema: "Statistik und Wahrscheinlichkeitsrechnung", wochen: 7 },
+    { nr: "3", thema: "Potenzgesetze", wochen: 5 },
+    { nr: "4", thema: "Quadratische Gleichungen und Funktionen", wochen: 9 },
+    { nr: "5", thema: "Potenzgesetze (ganzz./gebr. Exponenten)", wochen: 2 },
+    { nr: "6", thema: "Potenz- und Wurzelfunktionen", wochen: 3 }
+  ],
+  "Jg 10": [
+    { nr: "1", thema: "Logarithmieren", wochen: 3 },
+    { nr: "2", thema: "Exponential- und Logarithmusfunktionen", wochen: 4 },
+    { nr: "3", thema: "Trigonometrie", wochen: 6 },
+    { nr: "4", thema: "Sinusfunktionen", wochen: 4 },
+    { nr: "5", thema: "Stereometrie", wochen: 5 },
+    { nr: "6", thema: "Wahrscheinlichkeitsrechnung", wochen: 5 },
+    { nr: "7", thema: "Einf\u00fchrung in ein CAS", wochen: 0 }
+  ],
+  "Jg 11": [
+    { nr: "1", thema: "Grenzwerte und Stetigkeit", wochen: 0 },
+    { nr: "2", thema: "Ableitungen", wochen: 0 },
+    { nr: "3", thema: "Untersuchungen von Funktionen", wochen: 0 },
+    { nr: "4", thema: "Anwendungen der Differentialrechnung", wochen: 0 },
+    { nr: "5", thema: "Vektoren und Matrizen", wochen: 0 },
+    { nr: "6", thema: "Wahrscheinlichkeitsrechnung und Statistik", wochen: 0 }
+  ],
+  "Jg 12": [
+    { nr: "1", thema: "Geraden und Ebenen", wochen: 0 },
+    { nr: "2", thema: "Stammfunktionen", wochen: 0 },
+    { nr: "3", thema: "Anwendungen der Integralrechnung", wochen: 0 },
+    { nr: "4", thema: "Vertiefung und Abiturvorbereitung", wochen: 0 }
+  ]
+};
+
+// ============================================================
+// State
+// ============================================================
+let entries = [];
+
+// Load from localStorage
+try {
+  const saved = localStorage.getItem('fachschaft_entries');
+  if (saved) entries = JSON.parse(saved);
+} catch(e) {}
+
+// ============================================================
+// Tab switching
+// ============================================================
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============================================================
+// Update topic dropdown based on selected Jahrgang
+// ============================================================
+function updateTopics() {
+  const jg = document.getElementById('jahrgang').value;
+  const sel = document.getElementById('thema');
+  sel.innerHTML = '';
+  if (!jg || !THEMEN[jg]) {
+    sel.innerHTML = '<option value="">— erst Jahrgang w\u00e4hlen —</option>';
+    return;
+  }
+  THEMEN[jg].forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.thema;
+    const wInfo = t.wochen > 0 ? ` (${t.wochen} Wo.)` : ' (0 Ustd.)';
+    opt.textContent = `${t.nr}. ${t.thema}${wInfo}`;
+    sel.appendChild(opt);
+  });
+  // Add "Neues Thema" option
+  const optNew = document.createElement('option');
+  optNew.value = '__NEU__';
+  optNew.textContent = '+ Neues Thema vorschlagen';
+  sel.appendChild(optNew);
+}
+
+// ============================================================
+// Add entry
+// ============================================================
+function addEntry(e) {
+  e.preventDefault();
+  const themaVal = document.getElementById('thema').value;
+  const entry = {
+    id: Date.now(),
+    datum: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    uhrzeit: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+    name: document.getElementById('name').value.trim(),
+    arbeitsform: document.getElementById('arbeitsform').value,
+    partner: document.getElementById('partnerName').value.trim(),
+    jahrgang: document.getElementById('jahrgang').value,
+    thema: themaVal === '__NEU__' ? '[NEUES THEMA]' : themaVal,
+    spalte: document.getElementById('spalte').value,
+    aenderung: document.getElementById('aenderung').value.trim()
+  };
+
+  entries.push(entry);
+  saveEntries();
+  renderEntries();
+  showToast('Eintrag gespeichert!');
+
+  // Reset only changeable fields
+  document.getElementById('aenderung').value = '';
+  document.getElementById('partnerName').value = '';
+}
+
+// ============================================================
+// Save / Render
+// ============================================================
+function saveEntries() {
+  try { localStorage.setItem('fachschaft_entries', JSON.stringify(entries)); } catch(e) {}
+  document.getElementById('entryCount').textContent = entries.length;
+  document.getElementById('entryCount2').textContent = entries.length;
+}
+
+function renderEntries() {
+  const container = document.getElementById('entriesContainer');
+  const btns = document.getElementById('exportButtons');
+
+  if (entries.length === 0) {
+    container.innerHTML = '<div class="empty-state">Noch keine Eintr\u00e4ge vorhanden.</div>';
+    btns.style.display = 'none';
+    return;
+  }
+
+  btns.style.display = 'flex';
+  let html = '<div style="overflow-x:auto;"><table class="entries-table"><thead><tr>';
+  html += '<th>Datum</th><th>Name</th><th>Jahrgang</th><th>Thema</th><th>Spalte</th><th>\u00c4nderung</th><th>Form</th><th></th>';
+  html += '</tr></thead><tbody>';
+
+  entries.slice().reverse().forEach(e => {
+    const badge = e.arbeitsform === 'Partnerarbeit'
+      ? `<span class="badge badge-partner">Partner</span>`
+      : `<span class="badge badge-einzel">Einzel</span>`;
+    const partnerInfo = e.partner ? `<br><small style="color:var(--text-light)">mit ${esc(e.partner)}</small>` : '';
+    html += `<tr>
+      <td style="white-space:nowrap">${esc(e.datum)}<br><small style="color:var(--text-light)">${esc(e.uhrzeit)}</small></td>
+      <td>${esc(e.name)}${partnerInfo}</td>
+      <td><span class="badge badge-jg">${esc(e.jahrgang)}</span></td>
+      <td>${esc(e.thema)}</td>
+      <td>${esc(e.spalte)}</td>
+      <td class="change-text">${esc(e.aenderung)}</td>
+      <td>${badge}</td>
+      <td><button class="btn btn-danger" onclick="deleteEntry(${e.id})">x</button></td>
+    </tr>`;
+  });
+
+  html += '</tbody></table></div>';
+  container.innerHTML = html;
+}
+
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function deleteEntry(id) {
+  entries = entries.filter(e => e.id !== id);
+  saveEntries();
+  renderEntries();
+  showToast('Eintrag gel\u00f6scht.');
+}
+
+function clearAll() {
+  if (!confirm('Wirklich alle Eintr\u00e4ge l\u00f6schen? Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden.')) return;
+  entries = [];
+  saveEntries();
+  renderEntries();
+  showToast('Alle Eintr\u00e4ge gel\u00f6scht.');
+}
+
+// ============================================================
+// Export
+// ============================================================
+function exportJSON() {
+  const exportData = {
+    exportDatum: new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    exportZeit: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+    anzahl: entries.length,
+    hinweis: "Diese Datei wurde vom Fachschaft-Eingabetool exportiert. Bitte an Claude \u00fcbergeben, um die \u00c4nderungen ins Fachcurriculum einzupflegen.",
+    eintraege: entries
+  };
+
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Fachschaft_Eingaben_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('JSON-Datei heruntergeladen!');
+}
+
+function exportClipboard() {
+  let text = `=== Fachschaft Mathematik \u2014 Eingaben (${new Date().toLocaleDateString('de-DE')}) ===\n\n`;
+  entries.forEach((e, i) => {
+    text += `--- Eintrag ${i+1} ---\n`;
+    text += `Datum: ${e.datum} ${e.uhrzeit}\n`;
+    text += `Name: ${e.name}`;
+    if (e.partner) text += ` (Partnerarbeit mit ${e.partner})`;
+    else text += ` (${e.arbeitsform})`;
+    text += `\nJahrgang: ${e.jahrgang}\nThema: ${e.thema}\nSpalte: ${e.spalte}\n`;
+    text += `\u00c4nderung:\n${e.aenderung}\n\n`;
+  });
+
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('In Zwischenablage kopiert!');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('In Zwischenablage kopiert!');
+  });
+}
+
+// ============================================================
+// Overview
+// ============================================================
+function renderOverview() {
+  const grid = document.getElementById('overviewGrid');
+  let html = '';
+  Object.keys(THEMEN).forEach(jg => {
+    const topics = THEMEN[jg];
+    const totalWo = topics.reduce((s, t) => s + t.wochen, 0);
+    html += `<div class="jg-card"><h3>${jg}${totalWo > 0 ? ` \u2014 ${totalWo} Wochen` : ' \u2014 noch offen'}</h3><ul class="topic-list">`;
+    topics.forEach(t => {
+      const woLabel = t.wochen > 0 ? `${t.wochen} Wo.` : '<span class="topic-zero">0 Ustd.</span>';
+      html += `<li><span class="topic-nr">${t.nr}.</span> <span class="topic-name">${t.thema}</span> <span class="topic-weeks">${woLabel}</span></li>`;
+    });
+    html += '</ul></div>';
+  });
+  grid.innerHTML = html;
+}
+
+// ============================================================
+// Toast notification
+// ============================================================
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// Init
+// ============================================================
+saveEntries();
+renderEntries();
+renderOverview();
+
+// Remember name across sessions
+const savedName = localStorage.getItem('fachschaft_name');
+if (savedName) document.getElementById('name').value = savedName;
+document.getElementById('name').addEventListener('blur', function() {
+  localStorage.setItem('fachschaft_name', this.value);
+});
+</script>
+
+</body>
+</html>
